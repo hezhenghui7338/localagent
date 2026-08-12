@@ -122,5 +122,6 @@ def format_daily_actions_report(status: DailyActionsStatus | None = None) -> str
         t("status.tip_aware_since"),
         t("status.tip_aware_sug"),
         t("status.tip_ungrant"),
+        t("status.tip_listen"),
     ]
     return "\n".join(lines)

@@ -80,7 +80,8 @@ MODULE_CORPORA: dict[str, str] = {
     ),
     "aware": (
         "aware local activity 本机感知 听了什么 看了什么 在忙什么 改了哪些 "
-        "电脑屏幕 正在听 正在看 what did i do listen watch work coding"
+        "电脑屏幕 正在听 正在看 what did i do listen watch work coding "
+        "语音日记 语音笔记 听到了什么 听见了什么 voice diary listen notes what did i hear"
     ),
 }
 
