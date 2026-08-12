@@ -17,17 +17,17 @@
 
 ## <img src="assets/icons/quick-start.svg" alt="" width="28" valign="middle"> 快速开始
 
-Python 3.10+ · macOS / Linux / Windows · [pipx](https://pipx.pypa.io/) · 当前 **v0.7.0**
+Python 3.10+ · macOS / Linux / Windows · [pipx](https://pipx.pypa.io/) · 当前 **v0.8.0**
 
 ```bash
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 la
 ```
 
 有 API → `la config set-key openrouter sk-...`（或改 `~/.localagent/.env`）  
 无 API → `la setup -y`（按需装 Ollama，并按本机内存拉取 Qwen3.5 系列；≥10GB 为 `qwen3.5:4b`，≥18GB 为 `qwen3.5:9b`）
 
-日常快捷功能：`la ocr <path>` · `la summarize <path>` · `la news brief` · `la polish` · `la aware`  
+日常快捷功能：`la ocr <path>` · `la summarize <path>` · `la news brief` · `la polish` · `la aware` · `la listen`  
 升级 / 开发 / 卸载 → [安装与升级](#安装与升级)
 
 ## 要求
@@ -74,6 +74,7 @@ la
 | **一键总结**文档（默认进 `sum>` 深聊） | `la summarize <path>`；`.txt/.md/.markdown/.pdf/.xlsx/.mobi/.epub`（**不含图片**）；长书自动逐段阅读；同路径默认续聊；`--force` 强制重分段；扫描 PDF 内嵌 OCR；`/keep` 或 `--keep` 入库；仅速读加 `--no-chat` |
 | **新闻嗅探** / 今日简报 | `la news sync` → `la news brief`（TTY ↑↓ / `o` 打开 / `r` 精读深聊）；`la news schedule on` |
 | **Aware**（本机感知，需授权） | `la aware` · [Aware](#4-aware本机感知需授权) · grant → tick → suggestion → `aware>` · 相关时注入 `la chat` |
+| **Listen**（常驻倾听，需授权） | `la listen` · grant → daemon → notes / digest；可选 `pip install 'la-localagent[listen]'` |
 | **一键润色**文案（默认复制主推） | `la polish` / `/polish` · `--scene` / `--tone` / `--no-copy` |
 | 联网搜索 | 默认 ddgs；`LA chat` 或 `/deepsearch` · [产品体验 §6](examples/product-tour.zh-CN.md) |
 | 本机 Shell / 写文件（危险命令拦截） | `run_shell` / `write_file`；执行前确认 · [本地 Shell](#亮点actions-automated--本地-shell-真正动手) |
@@ -85,7 +86,7 @@ la
 
 1. **Local First** — 默认零成本使用：对话 / 记忆 / 检索 / 工具可纯本地跑通；常用命令三件套（`la` · `la setup` · `la chat`）；可选云端与联网——身份、记忆与审计**本地数据**存本机、不上传；选用云端对话或联网搜索时，当轮内容会上传到对应服务  
 2. **Memory Forever** — Hot / Warm / Cold + Mem0 跨会话持久；该记的会记，不该记的不记；本地 RAG + ChatGPT 导入；换模型不换身份  
-3. **Actions Automated** — Shell / 写文件 / 工作区；`la summarize` · `la news` · `la polish` · `la aware`；定时简报；执行前确认、危险命令直接拦截、完成后有操作回执；`la status` / `/status` 看今日信号与数据层  
+3. **Actions Automated** — Shell / 写文件 / 工作区；`la summarize` · `la news` · `la polish` · `la aware` · `la listen`；定时简报；执行前确认、危险命令直接拦截、完成后有操作回执；`la status` / `/status` 看今日信号与数据层  
 
 | 普通本地 Chat | LocalAgent |
 | --- | --- |
@@ -113,15 +114,15 @@ la
 
 ```bash
 # pin 版本（推荐）
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 # 或跟踪默认分支 / 用 pip
 # pipx install "git+https://github.com/hezhenghui7338/localagent.git"
-# pip install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+# pip install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 
 la --version
 # 升级到新 tag：先卸再装
 pipx uninstall la-localagent
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 # --force 且报 venv 已存在时：UV_VENV_CLEAR=1 pipx install --force "…"
 # 跟踪默认分支：pipx upgrade la-localagent
 ```
@@ -138,7 +139,7 @@ la config --provider ollama --base_url "http://localhost:11434" --model qwen3.5:
 
 **Windows：** 用 PowerShell / cmd，并确保 [pipx](https://pipx.pypa.io/) 在 `PATH` 中。`la setup` 优先用 `winget` 安装 Ollama，否则打开 [ollama.com/download](https://ollama.com/download)。装完请重开终端，使 `ollama` 进入 `PATH`。（WSL 内可当 Linux 用；推荐原生 Windows 路径。）
 
-> PyPI 发布后：`pipx install la-localagent==0.7.0`
+> PyPI 发布后：`pipx install la-localagent==0.8.0`
 
 ### 开发者安装
 

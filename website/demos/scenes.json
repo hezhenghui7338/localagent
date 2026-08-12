@@ -7,7 +7,7 @@
     "setup.en": [
       {
         "kind": "prompt",
-        "text": "$ pipx install \"git+https://github.com/hezhenghui7338/localagent.git@v0.7.0\"",
+        "text": "$ pipx install \"git+https://github.com/hezhenghui7338/localagent.git@v0.8.0\"",
         "type": true
       },
       {
@@ -17,7 +17,7 @@
       },
       {
         "kind": "out",
-        "text": "la-localagent 0.7.0"
+        "text": "la-localagent 0.8.0"
       },
       {
         "kind": "gap"
@@ -92,7 +92,7 @@
     "setup.zh": [
       {
         "kind": "prompt",
-        "text": "$ pipx install \"git+https://github.com/hezhenghui7338/localagent.git@v0.7.0\"",
+        "text": "$ pipx install \"git+https://github.com/hezhenghui7338/localagent.git@v0.8.0\"",
         "type": true
       },
       {
@@ -102,7 +102,7 @@
       },
       {
         "kind": "out",
-        "text": "la-localagent 0.7.0"
+        "text": "la-localagent 0.8.0"
       },
       {
         "kind": "gap"
