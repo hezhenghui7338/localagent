@@ -17,17 +17,17 @@
 
 ## <img src="assets/icons/quick-start.svg" alt="" width="28" valign="middle"> Quick start
 
-Python 3.10+ · macOS / Linux / Windows · [pipx](https://pipx.pypa.io/) · current **v0.7.0**
+Python 3.10+ · macOS / Linux / Windows · [pipx](https://pipx.pypa.io/) · current **v0.8.0**
 
 ```bash
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 la
 ```
 
 Have an API → `la config set-key openrouter sk-...` (or edit `~/.localagent/.env`)  
 No API → `la setup -y` (installs Ollama if needed and pulls a Qwen3.5 model matched to your RAM; ≥10GB → `qwen3.5:4b`, ≥18GB → `qwen3.5:9b`)
 
-Daily side-paths: `la ocr <path>` · `la summarize <path>` · `la news brief` · `la polish` · `la aware`  
+Daily side-paths: `la ocr <path>` · `la summarize <path>` · `la news brief` · `la polish` · `la aware` · `la listen`  
 Upgrade / dev / uninstall → [Install & upgrade](#install--upgrade)
 
 ## Requirements
@@ -74,6 +74,7 @@ Runs fully local by default; optional cloud and web. Details: [summarize · news
 | **Summarize** a doc (`sum>` dialogue by default) | `la summarize <path>`; `.txt/.md/.markdown/.pdf/.xlsx/.mobi/.epub` (**no images**); long docs → segmented reading; auto-resumes same path; `--force` to re-segment; scanned PDFs OCR inline; `/keep` or `--keep` to archive; `--no-chat` for digest-only |
 | **News sniff** / daily brief | `la news sync` → `la news brief` (TTY ↑↓ / `o` open / `r` deep-read); `la news schedule on` |
 | **Aware** (opt-in machine sensing) | `la aware` · [Aware](#4-aware--opt-in-machine-sensing) · grant → tick → suggestion → `aware>` · inject into `la chat` when relevant |
+| **Listen** (always-on voice diary, opt-in) | `la listen` · grant → daemon → notes / digest; needs `pip install 'la-localagent[listen]'` |
 | **Polish** copy (clipboard by default) | `la polish` / `/polish` · `--scene` / `--tone` / `--no-copy` |
 | Search the web | ddgs by default; `LA chat` or `/deepsearch` · [Product tour §6](examples/product-tour.md) |
 | Local Shell / write files (dangerous ops blocked) | `run_shell` / `write_file`; approve before execute · [Actions](#actions-automated--shell-that-actually-acts) |
@@ -85,7 +86,7 @@ Runs fully local by default; optional cloud and web. Details: [summarize · news
 
 1. **Local First** — zero-bill / zero-account default: chat, memory, retrieval, and tools run on-device; three-command main path (`la` · `la setup` · `la chat`); optional cloud/network — identity, memory, and audit **archives** stay on-device (not uploaded); cloud chat or web search sends that turn’s content to the provider  
 2. **Memory Forever** — Hot / Warm / Cold + Mem0 across sessions; knows what to keep, what to drop, and when to step in; local RAG + ChatGPT import; switch models, keep identity  
-3. **Actions Automated** — Shell / write_file / workspace; `la summarize` · `la news` · `la polish` · `la aware`; scheduled brief; confirm before side effects, block danger, show a receipt when done; `la status` / `/status` for today’s signals and data layers  
+3. **Actions Automated** — Shell / write_file / workspace; `la summarize` · `la news` · `la polish` · `la aware` · `la listen`; scheduled brief; confirm before side effects, block danger, show a receipt when done; `la status` / `/status` for today’s signals and data layers  
 
 | Typical local chat | LocalAgent |
 | --- | --- |
@@ -113,15 +114,15 @@ If GitHub is slow/blocked, use a proxy first (heavy deps; install can take a whi
 
 ```bash
 # pin a tag (recommended)
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 # or track default branch / use pip
 # pipx install "git+https://github.com/hezhenghui7338/localagent.git"
-# pip install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+# pip install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 
 la --version
 # upgrade to a new tag: uninstall then reinstall
 pipx uninstall la-localagent
-pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.7.0"
+pipx install "git+https://github.com/hezhenghui7338/localagent.git@v0.8.0"
 # if --force fails with “venv already exists”: UV_VENV_CLEAR=1 pipx install --force "…"
 # tracking default branch: pipx upgrade la-localagent
 ```
@@ -138,7 +139,7 @@ la config --provider ollama --base_url "http://localhost:11434" --model qwen3.5:
 
 **Windows:** use PowerShell or cmd after [pipx](https://pipx.pypa.io/) is on `PATH`. `la setup` installs Ollama via `winget` when available, otherwise opens [ollama.com/download](https://ollama.com/download). Restart the terminal after installing Ollama so `ollama` is on `PATH`. (WSL works as Linux; native Windows is the supported path.)
 
-> After PyPI publish: `pipx install la-localagent==0.7.0`
+> After PyPI publish: `pipx install la-localagent==0.8.0`
 
 ### Developer install
 

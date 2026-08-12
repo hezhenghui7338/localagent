@@ -57,6 +57,12 @@ def _cmd_aware(args: argparse.Namespace) -> int:
     return cmd_aware(args)
 
 
+def _cmd_listen(args: argparse.Namespace) -> int:
+    from localagent.listen.commands import cmd_listen
+
+    return cmd_listen(args)
+
+
 def _cmd_eval(args: argparse.Namespace) -> int:
     from localagent.eval_cmd import cmd_eval
 
@@ -3059,6 +3065,136 @@ def build_parser() -> argparse.ArgumentParser:
     p_aware_events.set_defaults(func=_cmd_aware)
 
     p_aware.set_defaults(func=_cmd_aware)
+
+    p_listen = sub.add_parser(
+        "listen",
+        help=H("自主倾听：麦克风/系统音频 → 语音日记（唤醒词 lala）", "always-on listen: mic/system audio → voice diary (wake word lala)"),
+        description=H(
+            "Listen：授权后常驻倾听本机与环境声音，VAD 惰性转写并按日整理。\n"
+            "  la listen grant mic|system_audio|all\n"
+            "  la listen daemon start|stop|status|run\n"
+            "  la listen notes [--date today]\n"
+            "  la listen live [--no-follow]   # 实时跟随转写文字\n"
+            "  la listen speakers · speaker rename spk_01 我\n"
+            "  la listen digest [--date today] [--ingest]\n"
+            "  la listen wake test\n"
+            "  la listen pause|resume\n"
+            "依赖: pip install 'la-localagent[listen]'  （含 qwen-asr + faster-whisper）\n"
+            "ASR: LA_ASR_BACKEND=qwen_asr|auto|faster_whisper  LA_LISTEN_ASR_LANGUAGE=zh\n"
+            "声源: 建议 grant all（mic+system_audio）以区分环境人声与播放串音",
+            "Listen: after grant, always-on mic/system audio with VAD-gated ASR and daily digests.\n"
+            "  la listen grant mic|system_audio|all\n"
+            "  la listen daemon start|stop|status|run\n"
+            "  la listen notes [--date today]\n"
+            "  la listen live [--no-follow]   # follow live transcripts\n"
+            "  la listen speakers · speaker rename spk_01 me\n"
+            "  la listen digest [--date today] [--ingest]\n"
+            "  la listen wake test\n"
+            "  la listen pause|resume\n"
+            "Deps: pip install 'la-localagent[listen]'  (qwen-asr + faster-whisper)\n"
+            "ASR: LA_ASR_BACKEND=qwen_asr|auto|faster_whisper  LA_LISTEN_ASR_LANGUAGE=zh\n"
+            "Origin: grant all (mic+system_audio) to tag room speech vs playback bleed",
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    listen_sub = p_listen.add_subparsers(dest="listen_action", metavar="action")
+    listen_sub.add_parser("status", help=H("授权与 daemon 状态", "grants and daemon status")).set_defaults(
+        func=_cmd_listen
+    )
+    p_listen_grant = listen_sub.add_parser("grant", help=H("授权麦克风/系统音频", "grant mic / system audio"))
+    p_listen_grant.add_argument(
+        "sources",
+        nargs="+",
+        help=H("mic | system_audio | all", "mic | system_audio | all"),
+    )
+    p_listen_grant.add_argument("-y", "--yes", action="store_true", help=H("跳过确认", "skip confirm"))
+    p_listen_grant.set_defaults(func=_cmd_listen)
+    p_listen_ungrant = listen_sub.add_parser("ungrant", help=H("解除授权", "revoke grant"))
+    p_listen_ungrant.add_argument("sources", nargs="+", help=H("<source> 或 all", "<source> or all"))
+    p_listen_ungrant.set_defaults(func=_cmd_listen)
+    p_listen_daemon = listen_sub.add_parser(
+        "daemon", help=H("start|stop|status|run  常驻倾听", "start|stop|status|run  always-on daemon")
+    )
+    p_listen_daemon.add_argument(
+        "daemon_action",
+        nargs="?",
+        default="status",
+        choices=["start", "stop", "status", "run"],
+        help=H("start=launchd KeepAlive；run=前台运行", "start=launchd KeepAlive; run=foreground"),
+    )
+    p_listen_daemon.set_defaults(func=_cmd_listen)
+    p_listen_notes = listen_sub.add_parser("notes", help=H("查看语音笔记", "view voice notes"))
+    p_listen_notes.add_argument("--date", default="today", help=H("日期 YYYY-MM-DD 或 today", "date YYYY-MM-DD or today"))
+    p_listen_notes.add_argument("--source", choices=["mic", "system_audio"], default=None)
+    p_listen_notes.add_argument("--limit", type=int, default=200)
+    p_listen_notes.set_defaults(func=_cmd_listen)
+    p_listen_live = listen_sub.add_parser(
+        "live",
+        help=H("实时查看转写文字（按句跟随）", "follow live transcripts (per utterance)"),
+    )
+    p_listen_live.add_argument(
+        "--no-follow",
+        action="store_true",
+        help=H("只打印最近记录后退出", "print recent lines then exit"),
+    )
+    p_listen_live.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+        help=H("启动时展示的历史条数（默认 20）", "recent history lines on start (default 20)"),
+    )
+    p_listen_live.add_argument("--source", choices=["mic", "system_audio"], default=None)
+    p_listen_live.set_defaults(func=_cmd_listen)
+    p_listen_digest = listen_sub.add_parser("digest", help=H("整理每日语音日记", "build daily voice diary"))
+    p_listen_digest.add_argument("--date", default="today", help=H("日期 YYYY-MM-DD 或 today", "date YYYY-MM-DD or today"))
+    p_listen_digest.add_argument("--heuristic", action="store_true", help=H("不用模型，启发式整理", "heuristic only, no LLM"))
+    p_listen_digest.add_argument(
+        "--ingest",
+        action="store_true",
+        help=H("整理后写入 kb/Cold（默认否）", "ingest into kb/Cold after digest (default off)"),
+    )
+    p_listen_digest.set_defaults(func=_cmd_listen)
+    listen_sub.add_parser("pause", help=H("暂停倾听（保留授权）", "pause listening (keep grants)")).set_defaults(
+        func=_cmd_listen
+    )
+    listen_sub.add_parser("resume", help=H("恢复倾听", "resume listening")).set_defaults(func=_cmd_listen)
+    p_listen_wake = listen_sub.add_parser("wake", help=H("唤醒词状态 / 阈值", "wake-word status / threshold"))
+    wake_sub = p_listen_wake.add_subparsers(dest="wake_action", metavar="action")
+    wake_sub.add_parser("test", help=H("显示当前唤醒引擎", "show current wake engine")).set_defaults(
+        func=_cmd_listen
+    )
+    p_wake_th = wake_sub.add_parser("threshold", help=H("设置 openWakeWord 阈值", "set openWakeWord threshold"))
+    p_wake_th.add_argument("value", type=float, help=H("0~1，默认 0.5", "0~1, default 0.5"))
+    p_wake_th.set_defaults(func=_cmd_listen)
+    p_listen_wake.set_defaults(func=_cmd_listen, wake_action="test")
+    p_listen_speakers = listen_sub.add_parser(
+        "speakers",
+        help=H("列出/重置音色声源聚类", "list / reset clustered speaker timbres"),
+    )
+    speakers_sub = p_listen_speakers.add_subparsers(dest="speakers_action", metavar="action")
+    speakers_sub.add_parser(
+        "list",
+        help=H("列出声源", "list speakers"),
+    ).set_defaults(func=_cmd_listen)
+    speakers_sub.add_parser(
+        "reset",
+        help=H("清空 speakers.json 并重新聚类", "clear speakers.json and re-cluster"),
+    ).set_defaults(func=_cmd_listen)
+    p_listen_speakers.set_defaults(func=_cmd_listen, speakers_action="list")
+    p_listen_speaker = listen_sub.add_parser(
+        "speaker",
+        help=H("rename  给声源改名", "rename  label a speaker id"),
+    )
+    speaker_sub = p_listen_speaker.add_subparsers(dest="speaker_action", metavar="action")
+    p_spk_rename = speaker_sub.add_parser(
+        "rename",
+        help=H("la listen speaker rename spk_01 我", "la listen speaker rename spk_01 me"),
+    )
+    p_spk_rename.add_argument("speaker_id", help=H("如 spk_01", "e.g. spk_01"))
+    p_spk_rename.add_argument("label", help=H("显示名", "display label"))
+    p_spk_rename.set_defaults(func=_cmd_listen)
+    p_listen_speaker.set_defaults(func=_cmd_listen, speaker_action="rename")
+    p_listen.set_defaults(func=_cmd_listen)
 
     p_polish = sub.add_parser(
         "polish",

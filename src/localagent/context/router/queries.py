@@ -150,6 +150,17 @@ AWARE_QUERY = re.compile(
     re.I,
 )
 
+LISTEN_QUERY = re.compile(
+    r"(?:"
+    r"(?:今天|刚才|最近|昨晚|这周).{0,12}?(?:听到|听见|对话|开会|会议|语音日记|语音记录)"
+    r"|"
+    r"(?:听了什么|听到了什么|听见了什么|语音笔记|语音日记|listen notes|voice diary)"
+    r"|"
+    r"(?:what did i hear|what was said|voice notes?|listening diary)"
+    r")",
+    re.I,
+)
+
 PERSONAL_PROFILE_SIGNAL = re.compile(
     r"(我喜欢|我讨厌|我的偏好|我叫什么|记得我|你还记得|我说过|我住在|我的目标)",
     re.IGNORECASE,
@@ -228,7 +239,12 @@ def is_workspace_query(user_message: str) -> bool:
 
 
 def is_aware_query(user_message: str) -> bool:
-    return bool(AWARE_QUERY.search(user_message or ""))
+    text = user_message or ""
+    return bool(AWARE_QUERY.search(text) or LISTEN_QUERY.search(text))
+
+
+def is_listen_query(user_message: str) -> bool:
+    return bool(LISTEN_QUERY.search(user_message or ""))
 
 
 def personal_prefetch_path(user_message: str) -> PersonalPath | None:

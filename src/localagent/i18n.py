@@ -245,6 +245,7 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
             "  la summarize doc.md # 一键总结（默认不入库）\n"
             "  la news brief       # 今日新闻简报（先 la news sync）\n"
             "  la aware                  # 当前状态 + 近 3h 动态（--since / tick）\n"
+            "  la listen grant mic # 自主倾听 / 语音日记（daemon start）\n"
             "  la polish \"催进度草稿\"  # 一键润色（默认复制主推）\n"
             "\n"
             "进入对话后可用 /<command>（输入 /help；: 为兼容别名）。\n"
@@ -270,6 +271,7 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
         "status.tip_aware_since": "  la aware --since 1w    # 最近一周变化",
         "status.tip_aware_sug": "  la aware suggestion    # 感知建议（approve/reject 为其子命令）",
         "status.tip_ungrant": "  la aware ungrant …     # 解除监测授权",
+        "status.tip_listen": "  la listen              # 自主倾听 / 今日语音笔记",
         "daily.news_ready": "今日新闻已就绪",
         "daily.news_unsynced": "今日新闻未 sync",
         "daily.news_line": "新闻 · {news}",
@@ -508,6 +510,83 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
         "aware.sched_launchd_unloaded": "已卸载 LaunchAgent",
         "aware.sched_schtasks_deleted": "已删除任务计划",
         "aware.sched_cron_removed": "已从 crontab 移除",
+        # --- listen ---
+        "listen.cmd_unknown": "[listen] 未知子命令: {action}",
+        "listen.status_header": "[listen] 授权与状态",
+        "listen.status_flags": "  wake={wake} · ambient={ambient} · paused={paused}",
+        "listen.status_daemon": "  daemon={enabled} ({backend}) {detail}",
+        "listen.status_notes_today": "  今日笔记 {day}: {n} 条",
+        "listen.status_asr": "  ASR · {summary}",
+        "listen.status_hint": (
+            "提示: la listen grant all · daemon start · notes · live · speakers · digest"
+        ),
+        "listen.status_origin_dual": (
+            "  origin: 双轨已授权 — 可区分环境人声 vs 播放/串音，并按音色聚类 spk_N"
+        ),
+        "listen.status_origin_mic_only": (
+            "  origin: 仅 mic — 无法可靠识别电视串音；建议 la listen grant system_audio 或 grant all"
+        ),
+        "listen.grant_usage": "[listen] 用法: la listen grant mic|system_audio|all",
+        "listen.grant_unknown": "[listen] 未知源: {source}",
+        "listen.grant_access": "[listen] 将访问 ({source}):",
+        "listen.grant_confirm": "确认授权 {source}? [y/N] ",
+        "listen.grant_aborted": "[listen] 已取消: {source}",
+        "listen.grant_ok": "[listen] 已授权: {source}",
+        "listen.grant_dual_hint": (
+            "[listen] 提示: 同时授权 system_audio（la listen grant all）才能标记播放串音"
+        ),
+        "listen.grant_next": "[listen] 下一步: la listen daemon start  （或前台 la listen daemon run）",
+        "listen.speakers_empty": "[listen] 尚无声源聚类；先跑 daemon 收集语音",
+        "listen.speakers_header": "[listen] 声源 {n} 个 · {path}",
+        "listen.speakers_row": "  {id}  label={label}  count={count}  updated={updated}",
+        "listen.speakers_rename_hint": (
+            "[listen] 改名: la listen speaker rename spk_01 我 · 重置: la listen speakers reset"
+        ),
+        "listen.speakers_reset_ok": "[listen] 已清空声源聚类: {path}",
+        "listen.speakers_reset_hint": "[listen] 请重启 daemon 后继续说话以重新聚类",
+        "listen.speaker_usage": "[listen] 用法: la listen speaker rename <spk_id> <label>",
+        "listen.speaker_missing": "[listen] 未找到声源: {id}",
+        "listen.speaker_renamed": "[listen] 已改名 {id} → {label}",
+        "listen.ungrant_usage": "[listen] 用法: la listen ungrant <source>|all",
+        "listen.ungrant_ok": "[listen] 已解除: {source}",
+        "listen.daemon_started": "[listen] daemon 已启用 ({backend}): {detail}",
+        "listen.daemon_start_hint": "[listen] 需麦克风/屏幕录制权限；日志见 data/listen/daemon.log",
+        "listen.daemon_stopped": "[listen] daemon 已停止: {detail}",
+        "listen.daemon_status": "[listen] daemon={enabled} ({backend}) {detail}",
+        "listen.daemon_pid": "[listen] pid 文件: {pid}",
+        "listen.notes_empty": "[listen] {day} 无语音笔记",
+        "listen.notes_header": "[listen] {day} · {n} 条",
+        "listen.live_daemon_hint": (
+            "[listen] daemon 未在运行；可先 la listen daemon start，仍可查看已有转写"
+        ),
+        "listen.live_header": "[listen] live · daemon pid={pid} · {path}",
+        "listen.live_recent": "[listen] 最近 {n} 条转写：",
+        "listen.live_empty": "[listen] 暂无转写记录",
+        "listen.live_waiting": (
+            "[listen] 等待语音…（说完一句后会出现转写；Ctrl+C 退出）"
+        ),
+        "listen.live_daemon_gone": (
+            "[listen] daemon 已停止，不再产生新转写；可 la listen daemon run 重启"
+        ),
+        "listen.live_stopped": "[listen] 已停止跟随",
+        "listen.digest_ok": "[listen] 已写入日记: {path}",
+        "listen.paused": "[listen] 已暂停倾听",
+        "listen.resumed": "[listen] 已恢复倾听",
+        "listen.wake_threshold_set": "[listen] wake threshold = {value}",
+        "listen.wake_test": "[listen] wake engine={kind} · keywords=[{keywords}]",
+        "listen.wake_model_hint": "[listen] 可将 openWakeWord ONNX 放到: {path}",
+        "listen.sched_launchd_missing": "未安装 LaunchAgent",
+        "listen.sched_schtasks_missing": "未注册任务计划",
+        "listen.sched_cron_on": "crontab 已含 listen daemon",
+        "listen.sched_cron_off": "crontab 未配置",
+        "listen.sched_launchctl_manual": "需手动 load",
+        "listen.sched_launchctl_suffix": " （launchctl: {msg}）",
+        "listen.sched_schtasks_fail": "schtasks 创建失败",
+        "listen.sched_cron_write_fail": "crontab 写入失败",
+        "listen.sched_cron_written": "已写入用户 crontab",
+        "listen.sched_launchd_unloaded": "已卸载 LaunchAgent",
+        "listen.sched_schtasks_deleted": "已删除任务计划",
+        "listen.sched_cron_removed": "已从 crontab 移除",
         "aware.sensor_apps_front": "前台应用名称 / 窗口标题（System Events）",
         "aware.sensor_apps_media": "正在播放的曲目（Music / Spotify，若在播放）",
         "aware.sensor_apps_idle": "根据系统空闲时间估算输入活跃时长（按前台应用分桶）",
@@ -1289,6 +1368,7 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
             "  la summarize doc.md # one-shot summary (not ingested by default)\n"
             "  la news brief       # today's news brief (run la news sync first)\n"
             "  la aware                  # current state + last 3h (--since / tick)\n"
+            "  la listen grant mic # always-on listen / voice diary (daemon start)\n"
             "  la polish \"nudge draft\"  # one-shot polish (copies primary by default)\n"
             "\n"
             "In chat, use /<command> (type /help; : is a legacy alias).\n"
@@ -1314,6 +1394,7 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
         "status.tip_aware_since": "  la aware --since 1w    # changes in the last week",
         "status.tip_aware_sug": "  la aware suggestion    # awareness suggestions (approve/reject)",
         "status.tip_ungrant": "  la aware ungrant …     # revoke monitoring grant",
+        "status.tip_listen": "  la listen              # always-on listen / today's voice notes",
         "daily.news_ready": "today's news ready",
         "daily.news_unsynced": "today's news not synced",
         "daily.news_line": "News · {news}",
@@ -1580,6 +1661,85 @@ _MESSAGES: dict[Lang, dict[str, str]] = {
         "aware.sched_launchd_unloaded": "Unloaded LaunchAgent",
         "aware.sched_schtasks_deleted": "Deleted scheduled task",
         "aware.sched_cron_removed": "Removed from crontab",
+        # --- listen ---
+        "listen.cmd_unknown": "[listen] unknown action: {action}",
+        "listen.status_header": "[listen] grants and status",
+        "listen.status_flags": "  wake={wake} · ambient={ambient} · paused={paused}",
+        "listen.status_daemon": "  daemon={enabled} ({backend}) {detail}",
+        "listen.status_notes_today": "  notes today {day}: {n}",
+        "listen.status_asr": "  ASR · {summary}",
+        "listen.status_hint": (
+            "hint: la listen grant all · daemon start · notes · live · speakers · digest"
+        ),
+        "listen.status_origin_dual": (
+            "  origin: dual-track granted — can tag room speech vs playback/bleed + cluster spk_N"
+        ),
+        "listen.status_origin_mic_only": (
+            "  origin: mic only — cannot reliably detect TV bleed; "
+            "grant system_audio or `la listen grant all`"
+        ),
+        "listen.grant_usage": "[listen] usage: la listen grant mic|system_audio|all",
+        "listen.grant_unknown": "[listen] unknown source: {source}",
+        "listen.grant_access": "[listen] will access ({source}):",
+        "listen.grant_confirm": "Grant {source}? [y/N] ",
+        "listen.grant_aborted": "[listen] aborted: {source}",
+        "listen.grant_ok": "[listen] granted: {source}",
+        "listen.grant_dual_hint": (
+            "[listen] tip: also grant system_audio (`la listen grant all`) to tag playback bleed"
+        ),
+        "listen.grant_next": "[listen] next: la listen daemon start  (or foreground: la listen daemon run)",
+        "listen.speakers_empty": "[listen] no speaker clusters yet; run the daemon first",
+        "listen.speakers_header": "[listen] {n} speakers · {path}",
+        "listen.speakers_row": "  {id}  label={label}  count={count}  updated={updated}",
+        "listen.speakers_rename_hint": (
+            "[listen] rename: la listen speaker rename spk_01 me · reset: la listen speakers reset"
+        ),
+        "listen.speakers_reset_ok": "[listen] cleared speaker clusters: {path}",
+        "listen.speakers_reset_hint": "[listen] restart the daemon, then speak again to re-cluster",
+        "listen.speaker_usage": "[listen] usage: la listen speaker rename <spk_id> <label>",
+        "listen.speaker_missing": "[listen] unknown speaker: {id}",
+        "listen.speaker_renamed": "[listen] renamed {id} → {label}",
+        "listen.ungrant_usage": "[listen] usage: la listen ungrant <source>|all",
+        "listen.ungrant_ok": "[listen] revoked: {source}",
+        "listen.daemon_started": "[listen] daemon enabled ({backend}): {detail}",
+        "listen.daemon_start_hint": "[listen] needs Mic / Screen Recording; log: data/listen/daemon.log",
+        "listen.daemon_stopped": "[listen] daemon stopped: {detail}",
+        "listen.daemon_status": "[listen] daemon={enabled} ({backend}) {detail}",
+        "listen.daemon_pid": "[listen] pid file: {pid}",
+        "listen.notes_empty": "[listen] no voice notes for {day}",
+        "listen.notes_header": "[listen] {day} · {n} notes",
+        "listen.live_daemon_hint": (
+            "[listen] daemon not running; start with la listen daemon start "
+            "(existing transcripts still shown)"
+        ),
+        "listen.live_header": "[listen] live · daemon pid={pid} · {path}",
+        "listen.live_recent": "[listen] last {n} transcripts:",
+        "listen.live_empty": "[listen] no transcripts yet",
+        "listen.live_waiting": (
+            "[listen] waiting for speech… (transcripts appear after each utterance; Ctrl+C to quit)"
+        ),
+        "listen.live_daemon_gone": (
+            "[listen] daemon stopped — no new transcripts; restart with la listen daemon run"
+        ),
+        "listen.live_stopped": "[listen] stopped following",
+        "listen.digest_ok": "[listen] wrote diary: {path}",
+        "listen.paused": "[listen] paused",
+        "listen.resumed": "[listen] resumed",
+        "listen.wake_threshold_set": "[listen] wake threshold = {value}",
+        "listen.wake_test": "[listen] wake engine={kind} · keywords=[{keywords}]",
+        "listen.wake_model_hint": "[listen] place openWakeWord ONNX at: {path}",
+        "listen.sched_launchd_missing": "LaunchAgent not installed",
+        "listen.sched_schtasks_missing": "Scheduled task not registered",
+        "listen.sched_cron_on": "crontab includes listen daemon",
+        "listen.sched_cron_off": "crontab not configured",
+        "listen.sched_launchctl_manual": "load manually",
+        "listen.sched_launchctl_suffix": " (launchctl: {msg})",
+        "listen.sched_schtasks_fail": "schtasks create failed",
+        "listen.sched_cron_write_fail": "crontab write failed",
+        "listen.sched_cron_written": "Wrote user crontab",
+        "listen.sched_launchd_unloaded": "Unloaded LaunchAgent",
+        "listen.sched_schtasks_deleted": "Deleted scheduled task",
+        "listen.sched_cron_removed": "Removed from crontab",
         "aware.sensor_apps_front": "Frontmost app name / window title (System Events)",
         "aware.sensor_apps_media": "Now Playing track (Music / Spotify, if playing)",
         "aware.sensor_apps_idle": (

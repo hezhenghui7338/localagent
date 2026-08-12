@@ -80,6 +80,15 @@ ocr = [
 translate = [
     "deep-translator>=1.11.0",
 ]
+# Optional always-on listen daemon (mic / system audio → ASR → daily voice diary).
+# qwen-asr: best Chinese accuracy for small local models; faster-whisper is fallback.
+listen = [
+    "sounddevice>=0.5.0",
+    "onnxruntime>=1.18.0",
+    "openwakeword>=0.6.0",
+    "faster-whisper>=1.1.0",
+    "qwen-asr>=0.0.3",
+]
 
 [project.urls]
 Homepage = "https://localagent.zhenghui7338.workers.dev/"
@@ -109,6 +118,7 @@ packages = ["src/localagent"]
 "src/localagent/resources/core_profile.example.json" = "localagent/resources/core_profile.example.json"
 "src/localagent/resources/mcp.yaml.example" = "localagent/resources/mcp.yaml.example"
 "src/localagent/resources/config.example.json" = "localagent/resources/config.example.json"
+"src/localagent/listen/native/ListenSystemAudio.swift" = "localagent/listen/native/ListenSystemAudio.swift"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -144,6 +154,13 @@ exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
+]
+
+[tool.uv]
+# qwen-asr → librosa → numba: keep versions that build on Python 3.11+.
+constraint-dependencies = [
+    "numba>=0.59.0",
+    "llvmlite>=0.42.0",
 ]
 
 [tool.ruff]

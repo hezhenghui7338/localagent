@@ -242,6 +242,64 @@ AWARE_TICK_LOG_FILE = AWARE_DIR / "tick.log"
 AWARE_TICK_INTERVAL_MINUTES = _env_int("LA_AWARE_TICK_INTERVAL_MINUTES", "15")
 AWARE_TICK_LOCK_FILE = AWARE_DIR / "tick.lock"
 AWARE_ACTIVE_HOURS_WELLNESS = _env_int("LA_AWARE_ACTIVE_HOURS_WELLNESS", "10")
+
+# --- Listen (opt-in always-on mic / system-audio → voice notes / daily digest) ---
+LISTEN_DIR = Path(_env("LA_LISTEN_DIR")) if _env("LA_LISTEN_DIR") else DATA_DIR / "listen"
+LISTEN_PROFILE_FILE = LISTEN_DIR / "profile.json"
+LISTEN_NOTES_DIR = LISTEN_DIR / "notes"
+LISTEN_DAILY_DIR = LISTEN_DIR / "daily"
+LISTEN_RING_DIR = LISTEN_DIR / "ring"
+LISTEN_MODELS_DIR = LISTEN_DIR / "models"
+LISTEN_DAEMON_LOG_FILE = LISTEN_DIR / "daemon.log"
+LISTEN_DAEMON_PID_FILE = LISTEN_DIR / "daemon.pid"
+LISTEN_LIVE_FILE = (
+    Path(_env("LA_LISTEN_LIVE_FILE"))
+    if _env("LA_LISTEN_LIVE_FILE")
+    else LISTEN_DIR / "live.jsonl"
+)
+LISTEN_LIVE_MAX_BYTES = _env_int("LA_LISTEN_LIVE_MAX_BYTES", str(2 * 1024 * 1024))
+LISTEN_SAMPLE_RATE = _env_int("LA_LISTEN_SAMPLE_RATE", "16000")
+# RMS on float32 PCM; 0.01 suits quiet laptop mics better than 0.02.
+LISTEN_VAD_THRESHOLD = _env_float("LA_LISTEN_VAD_THRESHOLD", "0.01")
+LISTEN_MIN_SPEECH_SEC = _env_float("LA_LISTEN_MIN_SPEECH_SEC", "1.5")
+LISTEN_MAX_UTTERANCE_SEC = _env_float("LA_LISTEN_MAX_UTTERANCE_SEC", "15")
+LISTEN_SILENCE_END_SEC = _env_float("LA_LISTEN_SILENCE_END_SEC", "0.9")
+LISTEN_WAKE_SESSION_SEC = _env_float("LA_LISTEN_WAKE_SESSION_SEC", "12")
+LISTEN_WAKE_COOLDOWN_SEC = _env_float("LA_LISTEN_WAKE_COOLDOWN_SEC", "2.5")
+LISTEN_WAKE_KEYWORDS = [
+    k.strip()
+    for k in (_env("LA_LISTEN_WAKE_KEYWORDS", "lala,啦啦,la la,拉拉") or "").split(",")
+    if k.strip()
+]
+LISTEN_WAKE_MODEL = _env("LA_LISTEN_WAKE_MODEL")  # optional openWakeWord ONNX path
+LISTEN_ASR_BACKEND = (_env("LA_ASR_BACKEND", "qwen_asr") or "qwen_asr").lower()  # qwen_asr|auto|faster_whisper|ollama
+# HF id for qwen-asr; Ollama tags are remapped to Qwen/Qwen3-ASR-0.6B in the adapter.
+LISTEN_ASR_MODEL = _env("LA_ASR_MODEL", "Qwen/Qwen3-ASR-0.6B")
+LISTEN_ASR_KEEP_ALIVE = _env("LA_ASR_KEEP_ALIVE", "30s")
+LISTEN_ASR_TIMEOUT = _env_float("LA_ASR_TIMEOUT", "120")
+LISTEN_ASR_LANGUAGE = (_env("LA_LISTEN_ASR_LANGUAGE", "zh") or "zh").strip()
+LISTEN_ASR_PROMPT = _env("LA_LISTEN_ASR_PROMPT", "")
+LISTEN_WHISPER_MODEL = _env("LA_LISTEN_WHISPER_MODEL", "small")
+# beam=1 for realtime listen; raise to 5 for offline accuracy.
+LISTEN_WHISPER_BEAM_SIZE = _env_int("LA_LISTEN_WHISPER_BEAM_SIZE", "1")
+LISTEN_WHISPER_COMPUTE_TYPE = (_env("LA_LISTEN_WHISPER_COMPUTE_TYPE", "int8") or "int8").strip()
+LISTEN_ASR_NO_SPEECH_THRESHOLD = _env_float("LA_LISTEN_ASR_NO_SPEECH_THRESHOLD", "0.6")
+LISTEN_MIN_SEGMENT_RMS = _env_float("LA_LISTEN_MIN_SEGMENT_RMS", "0.008")
+LISTEN_PAUSE = _env_bool("LA_LISTEN_PAUSE", "0")
+LISTEN_SAVE_RING_WAV = _env_bool("LA_LISTEN_SAVE_RING_WAV", "0")
+LISTEN_DIGEST_INGEST = _env_bool("LA_LISTEN_DIGEST_INGEST", "0")
+# Speaker timbre clustering (cosine match on embedding centroids).
+LISTEN_SPEAKERS_FILE = (
+    Path(_env("LA_LISTEN_SPEAKERS_FILE"))
+    if _env("LA_LISTEN_SPEAKERS_FILE")
+    else LISTEN_DIR / "speakers.json"
+)
+LISTEN_SPEAKER_THRESHOLD = _env_float("LA_LISTEN_SPEAKER_THRESHOLD", "0.88")
+LISTEN_SPEAKER_MAX = _env_int("LA_LISTEN_SPEAKER_MAX", "32")
+LISTEN_SPEAKER_ONNX = _env("LA_LISTEN_SPEAKER_ONNX")  # optional ONNX path; else MFCC embed
+# Mic↔system bleed window / text overlap for origin=playback.
+LISTEN_ORIGIN_BLEED_WINDOW_SEC = _env_float("LA_LISTEN_ORIGIN_BLEED_WINDOW_SEC", "45")
+LISTEN_ORIGIN_BLEED_TEXT_RATIO = _env_float("LA_LISTEN_ORIGIN_BLEED_TEXT_RATIO", "0.35")
 AWARE_EPISODES_MAX_BYTES = _env_int("LA_AWARE_EPISODES_MAX_BYTES", str(3 * 1024 * 1024))
 # Hard budgets so periodic ticks cannot freeze the host.
 AWARE_FS_MAX_SCAN_FILES = _env_int("LA_AWARE_FS_MAX_SCAN_FILES", "5000")
@@ -673,6 +731,11 @@ def ensure_data_dirs() -> None:
         AWARE_NOW_DIR,
         AWARE_CONTEXT_DIR,
         AWARE_SESSIONS_DIR,
+        LISTEN_DIR,
+        LISTEN_NOTES_DIR,
+        LISTEN_DAILY_DIR,
+        LISTEN_RING_DIR,
+        LISTEN_MODELS_DIR,
         WORKSPACE_DIR,
     ):
         path.mkdir(parents=True, exist_ok=True)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from localagent.context.router.queries import (
     AWARE_QUERY,
+    LISTEN_QUERY,
     LOCATION_QUERY,
     PERSONAL_PROFILE_SIGNAL,
     WEB_DOMAIN,
@@ -17,6 +18,7 @@ from localagent.context.router.queries import (
     is_aware_query,
     is_family_query,
     is_last_session_recall_query,
+    is_listen_query,
     is_memory_browse_query,
     is_personal_query,
     is_session_recall_query,
@@ -60,6 +62,7 @@ __all__ = [
     "CONFIDENCE_BM25",
     "CONFIDENCE_DEFAULT",
     "CONFIDENCE_FORBID",
+    "LISTEN_QUERY",
     "LOCATION_QUERY",
     "MODULE_CORPORA",
     "MODULE_PRIORITY",
@@ -77,6 +80,7 @@ __all__ = [
     "is_aware_query",
     "is_family_query",
     "is_last_session_recall_query",
+    "is_listen_query",
     "is_memory_browse_query",
     "is_personal_query",
     "is_session_recall_query",
